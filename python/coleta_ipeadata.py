@@ -1,6 +1,7 @@
 import requests
 import pandas as pd
 from sqlalchemy import create_engine
+import time
 
 # Séries mensais do Ipeadata
 SERIES = {
@@ -10,10 +11,21 @@ SERIES = {
 }
 INICIO = pd.Timestamp.today() - pd.DateOffset(years=9)
 
+def requisitar_com_tentativas(url, tentativas=3, espera=10):
+    for i in range(1, tentativas + 1):
+        try:
+            resposta = requests.get(url, timeout=60)
+            resposta.raise_for_status()
+            return resposta
+        except requests.RequestException as erro:
+            print(f"Tentativa {i} falhou: {erro}")
+            if i == tentativas:
+                raise
+            time.sleep(espera * i)
+
 def baixar_serie(nome, codigo):
-    url = f"http://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{codigo}')"
-    resposta = requests.get(url, timeout=60)
-    resposta.raise_for_status()
+    url = f"https://www.ipeadata.gov.br/api/odata4/ValoresSerie(SERCODIGO='{codigo}')"
+    resposta = requisitar_com_tentativas(url)
     df = pd.DataFrame(resposta.json()["value"])[["VALDATA", "VALVALOR"]]
     df.columns = ["data", "valor"]
     df["data"] = pd.to_datetime(df["data"].str[:10])
