@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Credenciais e configurações locais
+.env
+*.env
+
+# Dados baixados localmente
+data/
+*.csv
+
+# Arquivos temporários do Office e do Power BI
+~$*
+*.tmp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
